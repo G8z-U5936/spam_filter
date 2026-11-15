@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spam Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header class="navbar">
+
+        <div class="brand">
+            <div class="brand-icon">✉️</div>
+
+            <h1>
+                <span>Spam</span> Detection System
+            </h1>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#home" class="active">⌂ Home</a>
+            <a href="#about">ⓘ About</a>
+            <a href="#settings">⚙️ Settings</a>
+        </nav>
+
+    </header>
+
+
+    <!-- Hero Section -->
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                SMART MESSAGE PROTECTION
+            </div>
+
+            <h2>
+                Stay Safe from <span>Spam</span>
+            </h2>
+
+            <p class="hero-subtitle">
+                Detect unwanted messages with the power of Machine Learning.
+            </p>
+
+            <p class="hero-description">
+                Choose a detection model, enter your message, and let
+                your trained machine learning model identify whether
+                the message is spam or legitimate.
+            </p>
+
+        </div>
+
+        <div class="hero-illustration">
+            <div class="hero-art">📩</div>
+            <div class="hero-badge">🛡️</div>
+        </div>
+
+    </section>
+
+
+    <!-- Main Content -->
+
+    <main class="container">
+
+        <!-- Model Selection Heading -->
+
+        <div class="section-heading">
+
+            <h3>Choose Your Detection Model</h3>
+
+            <p>Select one of the three available classifiers.</p>
+
+        </div>
+
+
+        <!-- Three Model Cards -->
+
+        <section class="model-grid">
+
+            <!-- SMS Model -->
+
+            <div class="model-card" data-model="sms" role="button" tabindex="0" aria-pressed="false">
+
+                <span class="selected-mark">✓</span>
+
+                <div class="model-icon sms-icon">📱</div>
+
+                <h4>SMS Spam Detection</h4>
+
+                <p>
+                    Detect spam in SMS messages using your trained SMS model.
+                </p>
+
+                <div class="model-file">
+                    ▤ sms_spam_model.pkl
+                </div>
+
+            </div>
+
+
+            <!-- Email Model -->
+
+            <div class="model-card" data-model="email" role="button" tabindex="0" aria-pressed="false">
+
+                <span class="selected-mark">✓</span>
+
+                <div class="model-icon email-icon">✉️</div>
+
+                <h4>Email Spam Detection</h4>
+
+                <p>
+                    Analyze email messages using your trained email model.
+                </p>
+
+                <div class="model-file">
+                    ▤ email_spam_model.pkl
+                </div>
+
+            </div>
+
+
+            <!-- Combined Model -->
+
+            <div class="model-card selected" data-model="combined" role="button" tabindex="0" aria-pressed="true">
+
+                <span class="selected-mark">✓</span>
+
+                <div class="model-icon combined-icon">💬</div>
+
+                <h4>Combined Spam Detection</h4>
+
+                <p>
+                    Detect spam using your combined SMS and email model.
+                </p>
+
+                <div class="model-file">
+                    ▤ combined_spam_model.pkl
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Message Input Panel -->
+
+        <section class="input-panel" id="settings">
+
+            <div class="input-title">
+
+                <span class="title-icon">💬</span>
+
+                <h3>Enter Your Message</h3>
+
+                <span class="selected-model-label" id="selectedModelLabel">
+                    Combined Model
+                </span>
+
+            </div>
+
+
+            <!-- Flask Error Message -->
+
+            {% if error %}
+
+            <div class="error-message" id="serverError">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <!-- Message Form -->
+
+            <form method="POST" action="/" id="predictionForm">
+
+                <input type="hidden" name="model" id="selectedModel" value="{{ selected_model or 'combined' }}">
+
+                <textarea class="message-box" name="message" id="messageInput" maxlength="10000"
+                    placeholder="Type your message here..." required>{{ message or '' }}</textarea>
+
+
+                <!-- Character Counter -->
+
+                <div class="input-meta">
+
+                    <span>
+                        Your message will be analyzed by the selected model.
+                    </span>
+
+                    <span id="characterCount">
+                        0 / 10000
+                    </span>
+
+                </div>
+
+
+                <!-- Action Buttons -->
+
+                <div class="action-buttons">
+
+                    <button class="analyze-button" type="submit" id="analyzeButton">
+                        ➤ Analyze Message
+                    </button>
+
+                    <button class="clear-button" type="button" id="clearButton">
+                        Clear Message
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- Prediction Result Panel -->
+
+        <section class="result-panel
+            {% if result == 'SPAM' %}spam-result
+            {% elif result == 'HAM' %}ham-result
+            {% endif %}" id="resultPanel" aria-live="polite">
+
+            <div class="result-icon" id="resultIcon">
+
+                {% if result == 'SPAM' %}
+                ⚠️
+                {% elif result == 'HAM' %}
+                ✅
+                {% else %}
+                🛡️
+                {% endif %}
+
+            </div>
+
+            <div class="result-divider"></div>
+
+            <div class="result-content">
+
+                <h3 id="resultTitle">
+
+                    {% if result == 'SPAM' %}
+                    SPAM DETECTED!
+
+                    {% elif result == 'HAM' %}
+                    LEGITIMATE MESSAGE
+
+                    {% else %}
+                    Result
+                    {% endif %}
+
+                </h3>
+
+                <p id="resultDescription">
+
+                    {% if result == 'SPAM' %}
+                    This message has been classified as spam.
+
+                    {% elif result == 'HAM' %}
+                    This message has been classified as legitimate.
+
+                    {% else %}
+                    Your prediction will appear here after analyzing the message.
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="footer" id="about">
+
+        Developed as a Machine Learning project |
+        <span>Spam Detection System</span>
+
+    </footer>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+</body>
+</html>
