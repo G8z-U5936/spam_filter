@@ -352,7 +352,7 @@ trec06_test_data = prepare_csv_test(
     TREC06_PATH,
     text_column="text",
     label_column="label"
-)
+)        
 
 trec07_test_data = prepare_csv_test(
     TREC07_PATH,
